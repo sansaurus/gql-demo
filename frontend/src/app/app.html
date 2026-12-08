@@ -1,0 +1,118 @@
+<main class="page-shell">
+  <section class="form-card" aria-labelledby="form-title">
+    <div class="card-heading">
+      <div>
+        <p class="eyebrow">Contacts</p>
+        <h1 id="form-title">Add a person</h1>
+      </div>
+      <span class="heading-icon" aria-hidden="true">+</span>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <div class="field field-wide">
+          <label for="name">Name <span>*</span></label>
+          <input id="name" type="text" formControlName="name" placeholder="Enter full name" />
+          @if (showError('name')) {
+            <small class="hint">Name is required.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone number <span>*</span></label>
+          <input id="phone" type="tel" formControlName="phone" placeholder="012-3456789" />
+          @if (showError('phone')) {
+            <small class="hint">Enter 6 to 15 digits. You can use + and -.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" placeholder="name@example.com" />
+          @if (showError('email')) {
+            <small class="hint">Enter a valid email.</small>
+          }
+        </div>
+
+        <div class="field field-wide">
+          <label for="address">Address</label>
+          <textarea id="address" formControlName="address" rows="3" placeholder="Enter an address"></textarea>
+        </div>
+      </div>
+
+      <button class="submit-button" type="submit" [disabled]="saving()">
+        @if (saving()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Saving...
+        } @else {
+          <span aria-hidden="true">+</span>
+          Save person
+        }
+      </button>
+    </form>
+
+    @if (message()) {
+      <p class="notice success" role="status">{{ message() }}</p>
+    }
+    @if (error()) {
+      <p class="notice error" role="alert">{{ error() }}</p>
+    }
+  </section>
+
+  <section class="directory-card" aria-labelledby="directory-title">
+    <div class="directory-heading">
+      <div>
+        <p class="eyebrow">Directory</p>
+        <h2 id="directory-title">Saved people</h2>
+      </div>
+      <span class="count-badge">{{ people().length }} {{ people().length === 1 ? 'person' : 'people' }}</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Email</th>
+            <th><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of people(); track p.id) {
+            <tr>
+              <td><span class="id-chip">{{ p.id }}</span></td>
+              <td class="name-cell">{{ p.name }}</td>
+              <td>{{ p.phone }}</td>
+              <td>{{ p.address || '—' }}</td>
+              <td>{{ p.email || '—' }}</td>
+              <td class="actions-cell">
+                <button
+                  class="delete-button"
+                  type="button"
+                  [disabled]="deletingId() !== null"
+                  [attr.aria-label]="'Delete ' + p.name"
+                  (click)="deletePerson(p)"
+                >
+                  {{ deletingId() === p.id ? 'Deleting...' : 'Delete' }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <span aria-hidden="true">＋</span>
+                  <strong>No people saved yet</strong>
+                  <small>Add the first person using the form above.</small>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
